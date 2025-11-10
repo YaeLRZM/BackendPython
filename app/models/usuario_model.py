@@ -22,11 +22,13 @@ def find_user_by_username(username):
                       WHERE T_USUARIO_ROL.ID_USUARIO = %s"""
 
         cursor.execute(sql_roles, (user['ID_USUARIO'],))
-        roles_data = cursor.fetchall()
+        roles_data = cursor.fetchone()
         
-        user_roles = [row['NOMBRE'] for row in roles_data]
-        
-        user['roles'] = user_roles
+       
+        if roles_data:
+            user['rol'] = roles_data['NOMBRE']
+        else:
+            user['rol'] = None
         
         return user
 

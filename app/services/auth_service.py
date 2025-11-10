@@ -16,7 +16,7 @@ def login_service(username, password):
 
     if bcrypt.checkpw(password_bytes, stored_hashed_password):
         claims = {
-            "roles": user_data['roles']
+            "rol": user_data['rol']
         }
         
         access_token = create_access_token(
@@ -31,7 +31,7 @@ def login_service(username, password):
         response_data = {
             "usuario": user_data['USUARIO'],
             "token": access_token,
-            "roles": user_data['roles'],
+            "rol": user_data['rol'],
             "fecha_expiracion": expires_at.isoformat() + "Z"
         }
         
