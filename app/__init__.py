@@ -21,9 +21,9 @@ def create_app():
     jwt.init_app(app)
     
     from .controllers.auth_controller import auth_ns
-    from .controllers.usuario_controller import usuario_ns
+    #from .controllers.usuario_controller import usuario_ns
 
     api.add_namespace(auth_ns, path='/auth')
-    api.add_namespace(usuario_ns, path='/api')
+    #api.add_namespace(usuario_ns, path='/api')
 
     return app

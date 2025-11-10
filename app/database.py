@@ -1,10 +1,10 @@
-import _mysql_connector
+import mysql.connector
 from mysql.connector import Error 
 from flask import current_app
 
 def get_db_connection():
     try:
-        conn = _mysql_connector.connect(
+        conn = mysql.connector.connect(
             host=current_app.config['MYSQL_HOST'],
             user=current_app.config['MYSQL_USER'],
             password=current_app.config['MYSQL_PASSWORD'],
