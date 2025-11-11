@@ -65,6 +65,7 @@ def update_user_login_data (user_id, token_fcm):
             if conn:
                 conn.close()
 
+
 def get_all_users(): 
     conn = get_db_connection()
 
@@ -77,25 +78,43 @@ def get_all_users():
         return users
     return []
 
-def create_user(username, email, password):
+#HECHO 
+def create_user(username, email, password, id_rol):
     password_bytes = password.encode('utf-8')
     salt = bcrypt.gensalt()
     hashed_password = bcrypt.hashpw(password_bytes, salt)
 
     conn = get_db_connection()
-    if conn : 
+    cursor = None 
+
+    if not conn : 
+        print("Error no se pudo conectar a la base de datos")
+        return {"error": "Error de conexión a la base de datos"}
+    
+    try: 
         cursor = conn.cursor()
-        try: 
-            cursor.execute("INSERT INTO usuario (USUARIO, CORREO, CONTRASENA) VALUES (%s, %s, %s)", (username, email, hashed_password))
-            
-            conn.commit()
-            return {"id": cursor.lastrowid, "usuario": username}
-        except Exception as e:
-            conn.rollback()
-            return {"error": str(e)}
-        finally:
+        sql_insert = "INSERT INTO usuario (USUARIO, CORREO, CONTRASENA) VALUES (%s, %s, %s)"
+        cursor.execute(sql_insert, (username, email, hashed_password.decode('utf-8')))
+
+        user_id = cursor.lastrowid
+
+        sql_assign_role = "INSERT INTO usuario_rol (ID_USUARIO, ID_ROL) VALUES (%s, %s)"
+        cursor.execute(sql_assign_role, (user_id, id_rol))
+
+        conn.commit()
+
+        print(f"Usuario creado con ID: {user_id}")
+        return {"mensaje": "Usuario creado exitosamente", "user_id": user_id, "username": username, "email": email, "id_rol": id_rol}   
+    except Exception as e:
+        print(f"Error en create_user: {e}")
+        if conn: conn.rollback()
+        
+        if 'Duplicate entry' in str(e):
+             return {"error": "El usuario o correo ya existe."}
+        return {"error": str(e)}
+    finally:
             cursor.close()
             conn.close()
-    return {"error": "No se pudo conectar a la base de datos"}
+
 
 
