@@ -116,5 +116,28 @@ def create_user(username, email, password, id_rol):
             cursor.close()
             conn.close()
 
+def delete_user(user_id): 
+    conn = get_db_connection() 
+    cursor  = None 
+
+    if not conn :
+        print("Error no se pudo conectar a la base de datos")
+        return {"error": "Error de conexión a la base de datos"}
+    
+    try: 
+        cursor = conn.cursor()
+        sql_delete = "DELETE FROM usuario WHERE ID_USUARIO = %s"
+        cursor.execute(sql_delete, (user_id,))
+        conn.commit()
+        if cursor.rowcount == 0:
+            return {"error": "Usuario no encontrado o ya eliminado."}
+        return {"mensaje": "Usuario eliminado exitosamente"}
+    except Exception as e:
+        print(f"Error en delete_user: {e}")
+        if conn: conn.rollback()
+        return {"error": str(e)}
+    finally:
+        cursor.close()
+        conn.close()
 
 
