@@ -1,7 +1,16 @@
-import Titulo from "./titulo";
+import { Route, Routes } from "react-router-dom";
+import Login from "./pages/login";
+import RegistroEntradas from "./pages/RegistroEntradas";
+import StatsEntradas from "./pages/StatsEntradas";
 
 function App() {
-  return <Titulo />;
+  return (
+    <Routes>
+      <Route path="/" element={<Login />} />
+      <Route path="/RegistroEntradas" element={<RegistroEntradas />} />
+      <Route path="/StatsEntradas" element={<StatsEntradas />} />
+    </Routes>
+  );
 }
 
 export default App;

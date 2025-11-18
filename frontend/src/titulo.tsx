@@ -1,8 +1,6 @@
 function Titulo() {
   //jsx
   const nombre = "Raul";
-  const hola = "perro";
-
   if (nombre) {
     return <h1>hola {nombre}</h1>;
   }
