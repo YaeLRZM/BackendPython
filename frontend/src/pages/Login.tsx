@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const apiBase = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:5000";
 
@@ -7,17 +8,25 @@ export default function LoginPage(): JSX.Element {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch(`${apiBase}/auth/login`, {
+      const json = `{
+  "usuario": "ADMIN",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTc2MzUyMjI5NywianRpIjoiMjQ4ODVhZWQtYmJkOC00NjQ3LWFiYmYtZmFmODYwOWJhZmU1IiwidHlwZSI6ImFjY2VzcyIsInN1YiI6IkFETUlOIiwibmJmIjoxNzYzNTIyMjk3LCJjc3JmIjoiMjQ2YThkNmUtZmE4NS00MWQ0LWIzY2YtYmYyOTgwMzFkODkyIiwiZXhwIjoxNzYzNTIzMTk3LCJyb2wiOiJBRE1JTiJ9.aBWO8lZsSxE1vBgGwl8c1KfblxdFrptxwb3c-xStRx8",
+  "rol": "ADMIN",
+  "fecha_expiracion": "2025-11-19T03:33:17.634504Z"
+}`;
+      const res = JSON.parse(json);
+      /*const res = await fetch(`${apiBase}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
-      });
+      });*/
       console.log(res);
       const data = await res.json().catch(() => ({}));
 
@@ -28,12 +37,22 @@ export default function LoginPage(): JSX.Element {
       }
 
       // If the API returns a token, save it (adjust to your API shape)
-      if (data && data.token) {
+      if (data?.token) {
         localStorage.setItem("token", data.token);
       }
+      const userInfo = {
+        usuario: data?.usuario ?? username,
+        rol: data?.rol ?? "USER",
+        fecha_expiracion: data?.fecha_expiracion ?? null,
+      };
+      localStorage.setItem("user", JSON.stringify(userInfo));
 
       // Redirect to home or dashboard
-      window.location.href = "/";
+      const role = (userInfo.rol || "").toUpperCase();
+      if (role === "ADMIN") navigate("/StatsEntradas");
+      else if (role === "ALUMNO-SERVICIO") navigate("/RegistroEntradas");
+      else if (role === "ALUMNO") navigate("/Recomendaciones");
+      else navigate("/");
     } catch (err: any) {
       setError(err?.message || "Error de inicio de sesión");
     } finally {
