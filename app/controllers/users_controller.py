@@ -56,7 +56,7 @@ class deleteUser(Resource):
     @users_ns.response(200, 'Usuario eliminado correctamente')
     @users_ns.response(400, 'Error al eliminar el usuario')
     @users_ns.response(401, 'Usuario no autenticado')
-    @jwt_required
+    @jwt_required() 
     
     def delete(self):
         args = delete_user_parser.parse_args()
