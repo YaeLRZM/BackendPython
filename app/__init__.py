@@ -22,8 +22,10 @@ def create_app():
     
     from .controllers.auth_controller import auth_ns
     from .controllers.users_controller import users_ns
+    from .controllers.student_controller import student_ns
 
-    api.add_namespace(auth_ns, path='/auth')
+    api.add_namespace(auth_ns, path='/api')
     api.add_namespace(users_ns, path='/api')
+    api.add_namespace(student_ns, path='/api')
 
     return app
