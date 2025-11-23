@@ -15,18 +15,11 @@ export default function LoginPage(): JSX.Element {
     setError(null);
     setLoading(true);
     try {
-      const json = `{
-  "usuario": "ADMIN",
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTc2MzUyMjI5NywianRpIjoiMjQ4ODVhZWQtYmJkOC00NjQ3LWFiYmYtZmFmODYwOWJhZmU1IiwidHlwZSI6ImFjY2VzcyIsInN1YiI6IkFETUlOIiwibmJmIjoxNzYzNTIyMjk3LCJjc3JmIjoiMjQ2YThkNmUtZmE4NS00MWQ0LWIzY2YtYmYyOTgwMzFkODkyIiwiZXhwIjoxNzYzNTIzMTk3LCJyb2wiOiJBRE1JTiJ9.aBWO8lZsSxE1vBgGwl8c1KfblxdFrptxwb3c-xStRx8",
-  "rol": "ADMIN",
-  "fecha_expiracion": "2025-11-19T03:33:17.634504Z"
-}`;
-      const res = JSON.parse(json);
-      /*const res = await fetch(`${apiBase}/auth/login`, {
+      const res = await fetch(`${apiBase}/api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
-      });*/
+      });
       console.log(res);
       const data = await res.json().catch(() => ({}));
 
