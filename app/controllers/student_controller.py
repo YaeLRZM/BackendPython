@@ -1,7 +1,11 @@
-from flask import request
+from flask import request, Flask
 from flask_restx import Namespace, Resource, fields, reqparse 
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.services.student_service import find_student_service, getStudents_service, register_entry_service
+
+from flask_cors import CORS
+app = Flask(__name__)
+CORS(app)
 
 student_ns = Namespace('student', description='Gestion de estudiantes')
 
