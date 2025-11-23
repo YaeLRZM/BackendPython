@@ -1,4 +1,5 @@
 from app.models.usuario_model import create_user, delete_user, find_user_by_username
+from app.models.usuario_model import get_all_users
 
 def create_user_service(username, email, password, id_rol): 
 
@@ -16,8 +17,6 @@ def create_user_service(username, email, password, id_rol):
     return result, 201
 
 def getUsersService():
-
-    from app.models.usuario_model import get_all_users
     users = get_all_users()
     
     if not users:

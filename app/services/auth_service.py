@@ -19,13 +19,16 @@ def login_service(username, password):
             "rol": user_data['rol']
         }
         
+        expires_delta = timedelta(days=1)
+
         access_token = create_access_token(
             identity=user_data['USUARIO'],
-            additional_claims=claims
+            additional_claims=claims,
+            expires_delta=expires_delta
         )
         update_user_login_data(user_data['ID_USUARIO'], access_token) 
 
-        expires_delta = current_app.config.get("JWT_ACCESS_TOKEN_EXPIRES", timedelta(minutes=15))
+        
         expires_at = datetime.utcnow() + expires_delta
 
         response_data = {

@@ -1,10 +1,14 @@
-from flask import request 
+from flask import request, Flask
 from flask_restx import Namespace, Resource, fields
 from app.services.users_service import create_user_service, delete_user_service
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flask_restx.reqparse import RequestParser
 from app.models.usuario_model import delete_user
 from app.models.usuario_model import get_all_users
+
+from flask_cors import CORS
+app = Flask(__name__)
+CORS(app)
 
 users_ns = Namespace('users', description='Gestión de usuarios')
 
@@ -52,7 +56,7 @@ class deleteUser(Resource):
     @users_ns.response(200, 'Usuario eliminado correctamente')
     @users_ns.response(400, 'Error al eliminar el usuario')
     @users_ns.response(401, 'Usuario no autenticado')
-    @jwt_required
+    @jwt_required() 
     
     def delete(self):
         args = delete_user_parser.parse_args()

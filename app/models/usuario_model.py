@@ -126,6 +126,8 @@ def delete_user(user_id):
     
     try: 
         cursor = conn.cursor()
+        sql_delete_user_rol = "DELETE FROM usuario_rol WHERE ID_USUARIO = %s"
+        cursor.execute(sql_delete_user_rol, (user_id,))
         sql_delete = "DELETE FROM usuario WHERE ID_USUARIO = %s"
         cursor.execute(sql_delete, (user_id,))
         conn.commit()

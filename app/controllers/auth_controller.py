@@ -1,6 +1,10 @@
-from flask import request
+from flask import request, Flask
 from flask_restx import Namespace, Resource, fields
 from app.services.auth_service import login_service
+from flask_cors import CORS
+
+app = Flask(__name__)
+CORS(app)
 
 auth_ns = Namespace('auth', description='Autenticacion de usuarios')
 
