@@ -2,6 +2,7 @@ from flask import Flask
 from flask_restx import Api
 from flask_jwt_extended import JWTManager
 from config import Config
+from flask_cors import CORS
 
 authorizations = {
     'apikey': {
@@ -17,6 +18,8 @@ jwt = JWTManager()
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    CORS(app, resources={r"/api/*": {"origins": "*"}})
     api.init_app(app)
     jwt.init_app(app)
     

@@ -1,14 +1,9 @@
-from flask import request, Flask
+from flask import request
 from flask_restx import Namespace, Resource, fields
 from app.services.users_service import create_user_service, delete_user_service
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flask_restx.reqparse import RequestParser
-from app.models.usuario_model import delete_user
 from app.models.usuario_model import get_all_users
-
-from flask_cors import CORS
-app = Flask(__name__)
-CORS(app)
 
 users_ns = Namespace('users', description='Gestión de usuarios')
 
