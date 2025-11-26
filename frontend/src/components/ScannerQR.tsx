@@ -18,7 +18,6 @@ function ScannerQR({}: Props) {
       },
       false
     );
-
     scanner.render(success, error);
 
     function success(result: any): void {
@@ -35,8 +34,10 @@ function ScannerQR({}: Props) {
     <>
       {scanResult ? (
         <div>
-          {scanResult}
-          <button onClick={() => navigate("/RegistroEntradas")}>aceptar</button>
+          <h1>Entrada registrada exitosamente</h1>
+          <button onClick={() => navigate("/registro-entradas")}>
+            Aceptar
+          </button>
         </div>
       ) : (
         <div className="container" id="reader"></div>
