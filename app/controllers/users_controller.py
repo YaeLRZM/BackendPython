@@ -54,6 +54,10 @@ class deleteUser(Resource):
     @jwt_required() 
     
     def delete(self):
+        current_user = get_jwt_identity() 
+        if not current_user: 
+            return {'Error': 'Usuario no autenticado'}, 401
+        
         args = delete_user_parser.parse_args()
         user_id = args['user_id']
         return delete_user_service(user_id)
