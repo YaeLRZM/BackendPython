@@ -300,6 +300,7 @@ export default function Users({}: Props) {
                 ""
               );
               const roleRaw = getFirst(
+                (u as any).NOMBRE,
                 u.rol,
                 u.id_rol,
                 (u as any).role,
