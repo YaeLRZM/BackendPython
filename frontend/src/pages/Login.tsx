@@ -42,8 +42,8 @@ export default function LoginPage(): JSX.Element {
 
       // Redirect to home or dashboard
       const role = (userInfo.rol || "").toUpperCase();
-      if (role === "ADMIN") navigate("/StatsEntradas");
-      else if (role === "ALUMNO-SERVICIO") navigate("/RegistroEntradas");
+      if (role === "ADMIN") navigate("/dashboard");
+      else if (role === "ALUMNO-SERVICIO") navigate("/registro-entradas");
       else if (role === "ALUMNO") navigate("/Recomendaciones");
       else navigate("/");
     } catch (err: any) {
