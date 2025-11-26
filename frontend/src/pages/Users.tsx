@@ -9,6 +9,7 @@ type User = {
   email?: string;
   id_rol?: number;
   rol?: string;
+  [key: string]: any;
 };
 
 export default function Users({}: Props) {
@@ -30,6 +31,13 @@ export default function Users({}: Props) {
   useEffect(() => {
     fetchUsers();
   }, []);
+
+  function getFirst(...vals: any[]) {
+    for (const v of vals) {
+      if (v !== undefined && v !== null && String(v).trim() !== "") return v;
+    }
+    return null;
+  }
 
   async function fetchUsers() {
     setLoading(true);
@@ -55,7 +63,7 @@ export default function Users({}: Props) {
       }
 
       const data = await res.json();
-      // assume data is array or { users: [...] }
+      console.debug("/api/getUsers raw response:", data);
       const list: User[] = Array.isArray(data)
         ? data
         : data.users ?? data.data ?? [];
@@ -68,9 +76,18 @@ export default function Users({}: Props) {
   }
 
   async function handleDelete(user: User) {
-    const id = user.id ?? user.user_id ?? (user as any).user_id;
+    const id = getFirst(
+      user.id,
+      user.user_id,
+      (user as any).user_id,
+      (user as any).id,
+      (user as any).ID_USUARIO
+    );
     if (!id) return;
-    if (!confirm(`Eliminar usuario ${user.username || id}?`)) return;
+    if (
+      !confirm(`Eliminar usuario ${getFirst(user.username, user.email, id)}?`)
+    )
+      return;
 
     const token = localStorage.getItem("token");
     if (!token) {
@@ -98,7 +115,7 @@ export default function Users({}: Props) {
 
       setMessage("Usuario eliminado");
       setMessageSuccess(true);
-      fetchUsers();
+      await fetchUsers();
     } catch (e: any) {
       setMessage(e?.message || "Error al eliminar usuario");
       setMessageSuccess(false);
@@ -136,7 +153,7 @@ export default function Users({}: Props) {
       setMessageSuccess(true);
       setShowForm(false);
       setForm({ username: "", email: "", password: "", id_rol: 1 });
-      fetchUsers();
+      await fetchUsers();
     } catch (e: any) {
       setMessage(e?.message || "Error creando usuario");
       setMessageSuccess(false);
@@ -153,7 +170,7 @@ export default function Users({}: Props) {
           marginBottom: 12,
         }}
       >
-        <h2>Administrar Usuarios</h2>
+        <h2 style={{ color: "#e5e7eb" }}>Administrar Usuarios</h2>
         <div>
           <button
             onClick={() => setShowForm((s) => !s)}
@@ -217,8 +234,9 @@ export default function Users({}: Props) {
               setForm({ ...form, id_rol: Number(e.target.value) })
             }
           >
-            <option value="1">Admin</option>
-            <option value="2">Usuario</option>
+            <option value="1">ADMIN</option>
+            <option value="2">ALUMNO-SERVICIO</option>
+            <option value="3">ALUMNO</option>
           </select>
           <div>
             <button
@@ -239,56 +257,94 @@ export default function Users({}: Props) {
       )}
 
       {loading ? (
-        <div>Cargando usuarios...</div>
+        <div style={{ color: "#cbd5e1" }}>Cargando usuarios...</div>
       ) : error ? (
-        <div style={{ color: "#8b0000" }}>{error}</div>
+        <div style={{ color: "#ffb4b4" }}>{error}</div>
       ) : (
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr
               style={{
                 textAlign: "left",
-                borderBottom: "1px solid rgba(0,0,0,0.08)",
+                borderBottom: "1px solid rgba(255,255,255,0.04)",
               }}
             >
-              <th style={{ padding: 8 }}>ID</th>
-              <th style={{ padding: 8 }}>Usuario</th>
-              <th style={{ padding: 8 }}>Email</th>
-              <th style={{ padding: 8 }}>Rol</th>
-              <th style={{ padding: 8 }}>Acciones</th>
+              <th style={{ padding: 8, color: "#cbd5e1" }}>ID</th>
+              <th style={{ padding: 8, color: "#cbd5e1" }}>Usuario</th>
+              <th style={{ padding: 8, color: "#cbd5e1" }}>Email</th>
+              <th style={{ padding: 8, color: "#cbd5e1" }}>Rol</th>
+              <th style={{ padding: 8, color: "#cbd5e1" }}>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {users.map((u) => (
-              <tr
-                key={(u.id ?? u.user_id) as React.Key}
-                style={{
-                  borderBottom: "1px solid #111",
-                  background: "rgba(255,255,255,0.02)",
-                }}
-              >
-                <td style={{ padding: 8 }}>{u.id ?? u.user_id}</td>
-                <td style={{ padding: 8 }}>{u.username}</td>
-                <td style={{ padding: 8 }}>{u.email}</td>
-                <td style={{ padding: 8 }}>{u.rol ?? u.id_rol}</td>
-                <td style={{ padding: 8 }}>
-                  <button
-                    onClick={() => handleDelete(u)}
-                    style={{
-                      background: "#ef4444",
-                      color: "#fff",
-                      border: "none",
-                      padding: "6px 8px",
-                      borderRadius: 6,
-                      cursor: "pointer",
-                      fontWeight: 700,
-                    }}
-                  >
-                    Eliminar
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {users.map((u) => {
+              const id = getFirst(
+                u.id,
+                u.user_id,
+                (u as any).user_id,
+                (u as any).id,
+                (u as any).ID_USUARIO
+              );
+              const username = getFirst(
+                u.username,
+                (u as any).user,
+                (u as any).name,
+                u.email,
+                (u as any).USUARIO,
+                id
+              );
+              const email = getFirst(
+                u.email,
+                (u as any).mail,
+                (u as any).CORREO,
+                ""
+              );
+              const roleRaw = getFirst(
+                u.rol,
+                u.id_rol,
+                (u as any).role,
+                null,
+                (u as any).ID_ROL
+              );
+              let roleLabel = "";
+              if (typeof roleRaw === "string") roleLabel = roleRaw;
+              else if (roleRaw === 1 || roleRaw === "1") roleLabel = "ADMIN";
+              else if (roleRaw === 2 || roleRaw === "2")
+                roleLabel = "ALUMNO-SERVICIO";
+              else if (roleRaw === 3 || roleRaw === "3") roleLabel = "ALUMNO";
+              else roleLabel = String(roleRaw ?? "-");
+
+              return (
+                <tr
+                  key={String(id)}
+                  style={{
+                    borderBottom: "1px solid rgba(255,255,255,0.02)",
+                    background: "transparent",
+                  }}
+                >
+                  <td style={{ padding: 8, color: "#e5e7eb" }}>{id}</td>
+                  <td style={{ padding: 8, color: "#e5e7eb" }}>{username}</td>
+                  <td style={{ padding: 8, color: "#e5e7eb" }}>{email}</td>
+                  <td style={{ padding: 8, color: "#e5e7eb" }}>{roleLabel}</td>
+                  <td style={{ padding: 8 }}>
+                    <button
+                      onClick={() => handleDelete(u)}
+                      style={{
+                        background: "#ef4444",
+                        color: "#fff",
+                        border: "none",
+                        padding: "6px 8px",
+                        borderRadius: 6,
+                        cursor: "pointer",
+                        fontWeight: 700,
+                      }}
+                    >
+                      Eliminar
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}
