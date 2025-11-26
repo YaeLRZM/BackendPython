@@ -71,7 +71,7 @@ def get_all_users():
 
     if conn : 
         cursor = conn.cursor(dictionary=True)
-        cursor.execute("SELECT ID_USUARIO, USUARIO, CORREO FROM usuario")
+        cursor.execute("SELECT u.ID_USUARIO, u.USUARIO, u.CORREO, r.NOMBRE FROM usuario u INNER JOIN usuario_rol ur ON u.ID_USUARIO = ur.ID_USUARIO INNER JOIN rol r ON ur.ID_ROL = r.ID_ROL")
         users = cursor.fetchall()
         cursor.close()
         conn.close()
