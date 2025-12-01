@@ -20,4 +20,4 @@ def createRol_service(nombre, descripcion):
     if "error" in result: 
         return {'Error': 'Error al crear el rol: ' + result['error']}, 500
     
-    return result, 201
+    return result, 200

@@ -26,11 +26,16 @@ class getRol(Resource):
         rol = getRoles() 
         return {'rol' : rol}, 200
     
-# @rol_ns.route('/registerRol')
-# class RegisterRol(Resource): 
-#     @rol_ns.doc('register_rol')
-#     @rol_ns.expect(rol_model, validate = True)
-#     @rol_ns.doc(security= 'apiKey')
-#     @jwt_required() 
-#     def post(self): 
+@rol_ns.route('/registerRol')
+class RegisterRol(Resource): 
+     @rol_ns.doc('register_rol')
+     @rol_ns.expect(rol_model, validate = True)
+     @rol_ns.doc(security= 'apiKey')
+     @jwt_required() 
+     def post(self): 
+         current_rol = get_jwt_identity()
+         if not current_rol: 
+             return {'Error' : 'Usuario no autentificado'}, 401 
+         
+          
         
