@@ -28,11 +28,13 @@ def create_app():
     from .controllers.student_controller import student_ns
     from .controllers.mindbox_controller import mindbox_ns
     from .controllers.rol_controller import rol_ns
+    from .controllers.dashboard_controller import dashboard_ns
 
     api.add_namespace(auth_ns, path='/api')
     api.add_namespace(users_ns, path='/api')
     api.add_namespace(student_ns, path='/api')
     api.add_namespace(mindbox_ns, path='/api')
     api.add_namespace(rol_ns, path='/api')
+    api.add_namespace(dashboard_ns, path='/api')
 
     return app
