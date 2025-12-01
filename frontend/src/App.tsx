@@ -13,6 +13,7 @@ function App() {
       <Route path="/dashboard" element={<AdminLayout />}>
         <Route index element={<StatsEntradas />} />
         <Route path="users" element={<Users />} />
+        <Route path="statsEntradas" element={<StatsEntradas />} />
       </Route>
 
       <Route path="/registro-entradas">

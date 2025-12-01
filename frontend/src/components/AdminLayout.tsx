@@ -46,7 +46,12 @@ export default function AdminLayout(): JSX.Element {
     <div style={{ minHeight: "100vh", background: "#0b0c0f" }}>
       <header style={headerStyle}>
         <div style={logoStyle}>
-          <img src="/logo192.png" alt="logo" width={36} height={36} />
+          <img
+            src="/Instituto_Tecnologico_de_Oaxaca_-_original.svg.png"
+            alt="logo"
+            width={36}
+            height={36}
+          />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span style={{ fontWeight: 700 }}>Panel Admin</span>
             <small style={{ color: "#9ca3af" }}>Instituto</small>
@@ -55,10 +60,10 @@ export default function AdminLayout(): JSX.Element {
 
         <nav style={tabsStyle}>
           <Link
-            to="/dashboard"
-            style={tabLink(location.pathname === "/dashboard")}
+            to="/dashboard/statsEntradas"
+            style={tabLink(location.pathname === "/dashboard/statsEntradas")}
           >
-            Estadísticas
+            Estadísticas de entradas
           </Link>
           <Link
             to="/dashboard/users"
