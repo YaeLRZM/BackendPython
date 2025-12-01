@@ -95,7 +95,7 @@ export default function LoginPage(): JSX.Element {
           </button>
 
           <a style={forgotStyle} href="#" onClick={(e) => e.preventDefault()}>
-            Olvidaste tu contraseña?
+            {/* Olvidaste tu contraseña? */}
           </a>
         </form>
       </div>
