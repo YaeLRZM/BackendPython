@@ -44,7 +44,7 @@ export default function LoginPage(): JSX.Element {
       const role = (userInfo.rol || "").toUpperCase();
       if (role === "ADMIN") navigate("/dashboard");
       else if (role === "ALUMNO-SERVICIO") navigate("/registro-entradas");
-      else if (role === "ALUMNO") navigate("/Recomendaciones");
+      else if (role === "ALUMNO") navigate("/loginrecomendaciones");
       else navigate("/");
     } catch (err: any) {
       setError(err?.message || "Error de inicio de sesión");

@@ -31,7 +31,6 @@ function App() {
       <Route path="/registro-entradas">
         <Route index element={<RegistroEntradas />} />
       </Route>
-      
     </Routes>
   );
 }

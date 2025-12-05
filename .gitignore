@@ -34,6 +34,8 @@ instance/
 Thumbs.db
 desktop.ini
 
+recomendacion_modulo/outputs
+
 node_modules/
 npm-debug.log*
 yarn-error.log
