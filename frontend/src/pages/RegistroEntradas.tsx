@@ -1,6 +1,7 @@
 type Props = {};
 import ScannerQR from "../components/ScannerQR";
 import React, { useEffect, useState } from "react";
+import * as XLSX from "xlsx";
 
 type Student = {
   NUM_CONTROL: number;
@@ -57,6 +58,31 @@ function RegistroEntradas({}: Props) {
     }
   }
 
+  function exportToExcel() {
+    if (students.length === 0) {
+      alert("No hay datos para exportar");
+      return;
+    }
+
+    const data = students.map((s) => ({
+      "Número de Control": s.NUM_CONTROL,
+      Nombre: s.NOMBRE,
+      Carrera: s.CARRERA,
+      Semestre: s.SEMESTRE,
+      Estatus: s.ESTATUS,
+      "Fecha de Ingreso": new Date(s.FECHA_INGRESO).toLocaleDateString("es-MX"),
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Alumnos");
+
+    const fileName = `Registro_Entradas_${new Date()
+      .toLocaleDateString("es-MX")
+      .replace(/\//g, "-")}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+  }
+
   return (
     <div style={containerStyle}>
       <div style={cardStyle}>
@@ -79,9 +105,34 @@ function RegistroEntradas({}: Props) {
         </div>
 
         <div style={{ width: "100%", marginTop: 32 }}>
-          <h3 style={{ color: "#e5e7eb", marginBottom: 8 }}>
-            Alumnos con Registro Reciente
-          </h3>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 12,
+            }}
+          >
+            <h3 style={{ color: "#e5e7eb", margin: 0 }}>
+              Alumnos con Registro Reciente
+            </h3>
+            <button
+              onClick={exportToExcel}
+              disabled={students.length === 0}
+              style={{
+                padding: "8px 16px",
+                borderRadius: 6,
+                background: students.length === 0 ? "#4b5563" : "#16a34a",
+                color: "#fff",
+                border: "none",
+                fontWeight: 600,
+                cursor: students.length === 0 ? "not-allowed" : "pointer",
+                fontSize: 14,
+              }}
+            >
+              Exportar a Excel
+            </button>
+          </div>
           {loading ? (
             <div style={{ color: "#cbd5e1", fontSize: 14 }}>
               Cargando alumnos...
