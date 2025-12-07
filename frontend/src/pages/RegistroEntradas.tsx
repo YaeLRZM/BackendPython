@@ -1,8 +1,62 @@
 type Props = {};
 import ScannerQR from "../components/ScannerQR";
-import React from "react";
+import React, { useEffect, useState } from "react";
+
+type Student = {
+  NUM_CONTROL: number;
+  NOMBRE: string;
+  CARRERA: string;
+  SEMESTRE: string;
+  ESTATUS: number;
+  FECHA_INGRESO: string;
+};
 
 function RegistroEntradas({}: Props) {
+  const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const apiBase = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:5000";
+
+  useEffect(() => {
+    fetchStudents();
+    const interval = setInterval(fetchStudents, 30000); // refresh every 30s
+    return () => clearInterval(interval);
+  }, []);
+
+  async function fetchStudents() {
+    setLoading(true);
+    setError(null);
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setError("Usuario no autenticado");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const res = await fetch(`${apiBase}/api/getStudents`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error(`Error ${res.status}`);
+      }
+
+      const data = await res.json();
+      const list: Student[] = Array.isArray(data) ? data : [];
+      setStudents(list);
+    } catch (e: any) {
+      setError(e?.message || "Error cargando alumnos");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div style={containerStyle}>
       <div style={cardStyle}>
@@ -10,7 +64,7 @@ function RegistroEntradas({}: Props) {
           <img
             src="public/Instituto_Tecnologico_de_Oaxaca_-_original.svg.png"
             width={220}
-            height={120}
+            height={220}
             alt="logo"
           />
         </div>
@@ -22,6 +76,50 @@ function RegistroEntradas({}: Props) {
 
         <div style={{ width: "100%", marginTop: 12 }}>
           <ScannerQR />
+        </div>
+
+        <div style={{ width: "100%", marginTop: 32 }}>
+          <h3 style={{ color: "#e5e7eb", marginBottom: 8 }}>
+            Alumnos con Registro Reciente
+          </h3>
+          {loading ? (
+            <div style={{ color: "#cbd5e1", fontSize: 14 }}>
+              Cargando alumnos...
+            </div>
+          ) : error ? (
+            <div style={{ color: "#ffb4b4", fontSize: 14 }}>{error}</div>
+          ) : students.length === 0 ? (
+            <div style={{ color: "#9ca3af", fontSize: 14 }}>
+              No hay registros recientes
+            </div>
+          ) : (
+            <div style={{ overflowX: "auto" }}>
+              <table style={tableStyle}>
+                <thead>
+                  <tr style={headerRowStyle}>
+                    <th style={thStyle}>Núm. Control</th>
+                    <th style={thStyle}>Nombre</th>
+                    <th style={thStyle}>Carrera</th>
+                    <th style={thStyle}>Semestre</th>
+                    <th style={thStyle}>Fecha Ingreso</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.map((s) => (
+                    <tr key={s.NUM_CONTROL} style={rowStyle}>
+                      <td style={tdStyle}>{s.NUM_CONTROL}</td>
+                      <td style={tdStyle}>{s.NOMBRE}</td>
+                      <td style={tdStyle}>{s.CARRERA}</td>
+                      <td style={tdStyle}>{s.SEMESTRE}</td>
+                      <td style={tdStyle}>
+                        {new Date(s.FECHA_INGRESO).toLocaleDateString("es-MX")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -56,4 +154,33 @@ const cardStyle: React.CSSProperties = {
 
 const logoWrapStyle: React.CSSProperties = {
   marginBottom: 2,
+};
+
+const tableStyle: React.CSSProperties = {
+  width: "100%",
+  borderCollapse: "collapse",
+  fontSize: 14,
+  background: "rgba(0, 0, 0, 0.3)",
+  borderRadius: 8,
+  overflow: "hidden",
+};
+
+const headerRowStyle: React.CSSProperties = {
+  textAlign: "left",
+  borderBottom: "1px solid rgba(255,255,255,0.1)",
+};
+
+const thStyle: React.CSSProperties = {
+  padding: "8px 12px",
+  color: "#cbd5e1",
+  fontWeight: 600,
+};
+
+const rowStyle: React.CSSProperties = {
+  borderBottom: "1px solid rgba(255,255,255,0.05)",
+};
+
+const tdStyle: React.CSSProperties = {
+  padding: "8px 12px",
+  color: "#e5e7eb",
 };
